@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 17H7A5 5 0 0 1 7 7h2'/%3E%3Cpath d='M15 7h2a5 5 0 1 1 0 10h-2' stroke='%231a56db'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E" />
+<title>为爱发电</title>
+<style>
+  :root{
+    --bg:#fff; --ink:#222; --muted:#777; --line:#e6e6e6;
+    --link:#1a56db; --soft:#f6f6f4; --note:#fff8db;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#171717;--ink:#ececec;--muted:#9a9a9a;--line:#2e2e2e;--link:#8db4f2;--soft:#202020;--note:#2c2812}
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px;line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:var(--link)}
+  button{font:inherit;cursor:pointer;color:inherit}
+  :focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  header{padding:30px 0 16px}
+  .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{width:30px;height:30px;flex:none;display:block}
+  h1{font-size:26px;margin:0;font-weight:700;white-space:nowrap}
+  header p{color:var(--muted);margin:6px 0 0;font-size:15px}
+  .submit-btn{
+    flex:none;border:0;border-radius:8px;background:var(--link);color:var(--bg);
+    font-weight:700;padding:10px 18px;min-height:44px;white-space:nowrap;
+  }
+  .submit-panel{background:var(--note);border-radius:8px;padding:16px;margin-top:14px}
+  .submit-panel[hidden]{display:none}
+  .submit-title{margin:0 0 6px !important;color:var(--ink) !important;font-size:17px;font-weight:700}
+  .submit-panel .steps{font-size:15px}
+  .submit-qq{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;
+    font-size:20px;letter-spacing:.04em;white-space:nowrap;
+  }
+  .submit-panel .btn{background:var(--bg);margin-left:8px;vertical-align:2px}
+
+  .toolbar{position:sticky;top:0;background:var(--bg);z-index:10;padding-top:10px;border-bottom:1px solid var(--line)}
+  .search{
+    width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;
+    background:var(--soft);color:var(--ink);font:inherit;padding:8px 12px;
+    -webkit-appearance:none;appearance:none;
+  }
+  .search::placeholder{color:var(--muted)}
+  .filters{display:flex;gap:4px;margin-top:6px}
+  .filter{
+    appearance:none;border:0;background:none;color:var(--muted);
+    padding:9px 12px;font-size:16px;min-height:44px;
+    border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
+  }
+  .filter[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+
+  main{padding:6px 0 10px}
+  .list{list-style:none;margin:0;padding:0}
+  .item{border-bottom:1px solid var(--line)}
+  .item[hidden]{display:none}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 2px}
+  .icon{
+    width:32px;height:32px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:8px;background:var(--soft);
+  }
+  .icon svg{width:20px;height:20px;display:block}
+  .text{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:8px}
+  .name{font-weight:700;font-size:17px;white-space:nowrap}
+  .desc{
+    color:var(--muted);font-size:14px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  .actions{flex:none;display:flex;align-items:center;gap:8px}
+  .open{font-weight:700;text-decoration:none;white-space:nowrap;padding:6px 2px}
+  .open:hover{text-decoration:underline}
+  .btn{
+    background:none;border:1px solid var(--line);border-radius:6px;
+    padding:5px 12px;font-size:14px;min-height:38px;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--muted)}
+  .empty{color:var(--muted);padding:28px 2px;margin:0}
+  .empty[hidden]{display:none}
+
+  .detail{padding:2px 2px 20px}
+  .detail[hidden]{display:none}
+  .detail p{margin:0 0 14px;font-size:15px}
+  .detail .muted{color:var(--muted)}
+  .promo{
+    font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap;
+    border:1px solid var(--line);border-radius:999px;padding:0 6px;flex:none;
+  }
+  .price-list{
+    list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:1fr 1fr;column-gap:32px;
+  }
+  .price-list li{
+    display:flex;align-items:center;gap:8px;padding:7px 0;
+    border-bottom:1px solid var(--line);font-size:15px;min-width:0;
+  }
+  .mini-logo{width:18px;height:18px;flex:none;display:block}
+  .price-name{flex:1 1 auto;min-width:0}
+  .price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .price-note{color:var(--muted);font-size:13px;margin:10px 0 0 !important}
+
+  .warn-box{background:var(--note);border-radius:8px;padding:12px 16px}
+  .owner-callout{
+    margin:16px 0 0 !important;padding:16px;background:var(--note);
+    border-radius:8px;font-size:24px;line-height:1.4;font-weight:800;
+    text-align:center;
+  }
+  .owner-qq{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    flex-wrap:wrap;margin-top:8px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;
+  }
+  .owner-qq .btn{background:var(--bg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+  .steps{margin:0;padding-left:1.4em}
+  .steps li{padding:6px 0}
+  .steps li::marker{color:var(--muted);font-weight:700}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em}
+
+  .msg-row{align-items:flex-start}
+  .avatar{
+    width:32px;height:32px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:50%;background:var(--soft);
+    font-weight:700;font-size:14px;
+  }
+  .msg-text{flex:1 1 auto;min-width:0}
+  .msg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .msg-name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+  .msg-body{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+  .msg-form{background:var(--soft);border-radius:8px;padding:16px;margin:14px 0 6px}
+  .msg-form[hidden]{display:none}
+  .msg-form h2{font-size:17px;margin:0 0 10px}
+  .msg-form label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+  .msg-form input,.msg-form textarea{
+    width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);
+    color:var(--ink);font:inherit;padding:9px 12px;-webkit-appearance:none;appearance:none;
+  }
+  .msg-form input{min-height:44px;margin-bottom:12px}
+  .msg-form textarea{min-height:88px;resize:vertical}
+  .msg-form input::placeholder,.msg-form textarea::placeholder{color:var(--muted)}
+  .msg-form-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  .msg-note{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
+  .msg-post{
+    flex:none;border:0;border-radius:8px;background:var(--link);color:var(--bg);
+    font-weight:700;padding:10px 20px;min-height:44px;white-space:nowrap;
+  }
+  .msg-del{margin-left:auto;min-height:32px;padding:2px 10px;font-size:13px}
+
+  footer{padding:22px 0 40px;color:var(--muted);font-size:14px}
+
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .filter{padding:9px 8px;font-size:15.5px}
+    .row{gap:8px}
+    .text{gap:6px}
+    .actions{gap:6px}
+    .open-arrow{display:none}
+    .btn{padding:5px 8px}
+    .price-list{grid-template-columns:1fr}
+    }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gemini-grad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1ba0e2"/>
+      <stop offset=".45" stop-color="#9177c7"/>
+      <stop offset="1" stop-color="#d96570"/>
+    </linearGradient>
+    <symbol id="logo-openai" viewBox="0 0 24 24">
+      <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
+    </symbol>
+    <symbol id="logo-gemini" viewBox="0 0 24 24">
+      <path fill="url(#gemini-grad)" d="M12 1.5c.8 6.1 4.4 9.7 10.5 10.5-6.1.8-9.7 4.4-10.5 10.5C11.2 16.4 7.6 12.8 1.5 12 7.6 11.2 11.2 7.6 12 1.5Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="wrap">
+  <div class="header-row">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M9 17H7A5 5 0 0 1 7 7h2" stroke="currentColor"/>
+        <path d="M15 7h2a5 5 0 1 1 0 10h-2" stroke="var(--link)"/>
+        <path d="M8 12h8" stroke="currentColor"/>
+      </svg>
+      <h1>为爱发电</h1>
+    </div>
+    <button type="button" class="submit-btn" id="submit-toggle" aria-expanded="false" aria-controls="submit-panel">用户投稿</button>
+  </div>
+  <p>推广链接、教程、留言板，都在这。</p>
+  <div class="submit-panel" id="submit-panel" hidden>
+    <p class="submit-title">想上架链接或教程？加站主 QQ 投稿</p>
+    <ol class="steps">
+      <li>加站主 QQ：<span class="submit-qq">2563566640</span><button type="button" class="btn" data-copy="2563566640" aria-label="复制站主QQ号 2563566640">复制</button></li>
+      <li>把链接和一句话说明发给站主，顺便说清是推广链接还是教程。</li>
+      <li>站主审核后上架。</li>
+    </ol>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <input class="search" id="search" type="search" autocomplete="off" placeholder="搜一下：充值、GPT、下载…" aria-label="搜索本站内容">
+    <nav class="filters" aria-label="分类筛选">
+      <button type="button" class="filter" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="filter" data-filter="links" aria-pressed="false">推广链接</button>
+      <button type="button" class="filter" data-filter="tutorials" aria-pressed="false">教程</button>
+      <button type="button" class="filter" data-filter="messages" aria-pressed="false">留言板</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <form class="msg-form" id="msg-form" hidden>
+    <h2>写留言</h2>
+    <label for="msg-name">昵称</label>
+    <input id="msg-name" name="nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="比如：小王" required>
+    <label for="msg-body-input">留言内容</label>
+    <textarea id="msg-body-input" name="message" maxlength="300" placeholder="想说点什么…" required></textarea>
+    <div class="msg-form-row">
+      <p class="msg-note">提交后先显示在你这台设备上，刷新还在；站主审核后才会全站可见。</p>
+      <button type="submit" class="msg-post">提交留言</button>
+    </div>
+  </form>
+  <ul class="list" id="list">
+
+    <li class="item" id="ai-recharge-link" data-cat="links" data-search="柒叁快充 ai 会员 api 充值 chatgpt gpt codex gemini plus pro ultra 968ai 推广">
+      <div class="row">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+        <div class="text"><span class="name">柒叁快充</span><span class="desc">AI充值</span><span class="promo">推广</span></div>
+        <div class="actions">
+          <a class="open" href="https://968ai.cn/W6" target="_blank" rel="noopener sponsored" title="968ai.cn/W6">打开<span class="open-arrow"> →</span></a>
+          <button type="button" class="btn toggle" aria-expanded="false" aria-controls="detail-recharge" data-label-closed="项目" data-label-open="收起">项目</button>
+          <button type="button" class="btn" data-copy="https://968ai.cn/W6">复制</button>
+        </div>
+      </div>
+      <div class="detail" id="detail-recharge" hidden>
+        <ul class="price-list">
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-openai"/></svg><span class="price-name">ChatGPT Plus 月卡</span><span class="price">¥155</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-openai"/></svg><span class="price-name">ChatGPT Plus 年卡</span><span class="price">¥1580</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-openai"/></svg><span class="price-name">ChatGPT PRO 5X</span><span class="price">¥780/月</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-openai"/></svg><span class="price-name">ChatGPT Pro 10X</span><span class="price">¥1380/月</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-openai"/></svg><span class="price-name">Codex 登录</span><span class="price">¥29.9</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-gemini"/></svg><span class="price-name">Gemini Pro</span><span class="price">¥168/月</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-gemini"/></svg><span class="price-name">Gemini Ultra 5X</span><span class="price">¥778</span></li>
+          <li><svg class="mini-logo" aria-hidden="true" focusable="false"><use href="#logo-gemini"/></svg><span class="price-name">Gemini Ultra 20X</span><span class="price">¥1558</span></li>
+        </ul>
+        <p class="price-note">推广链接 · 价格为 2026-12-24 页面显示价，会变，以页面为准。</p>
+      </div>
+    </li>
+
+    <li class="item" data-cat="links" data-search="阿里云 aliyun 服务器 算力 云大使 aigc 推广 优惠">
+      <div class="row">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#ff6a00" focusable="false"><path d="M3.996 4.517h5.291L8.01 6.324 4.153 7.506a1.668 1.668 0 0 0-1.165 1.601v5.786a1.668 1.668 0 0 0 1.165 1.6l3.857 1.183 1.277 1.807H3.996A3.996 3.996 0 0 1 0 15.487V8.513a3.996 3.996 0 0 1 3.996-3.996m16.008 0h-5.291l1.277 1.807 3.857 1.182c.715.227 1.17.889 1.165 1.601v5.786a1.668 1.668 0 0 1-1.165 1.6l-3.857 1.183-1.277 1.807h5.291A3.996 3.996 0 0 0 24 15.487V8.513a3.996 3.996 0 0 0-3.996-3.996m-4.007 8.345H8.002v-1.804h7.995Z"/></svg></span>
+        <div class="text"><span class="name">阿里云</span><span class="desc">服务器算力</span></div>
+        <div class="actions">
+          <a class="open" href="https://dashi.aliyun.com/activity/aigc?userCode=m9cw2sac" target="_blank" rel="noopener sponsored" title="dashi.aliyun.com">打开 →</a>
+          <button type="button" class="btn" data-copy="https://dashi.aliyun.com/activity/aigc?userCode=m9cw2sac">复制</button>
+        </div>
+      </div>
+    </li>
+
+
+
+
+
+
+
+
+    <li class="item" data-cat="tutorials" data-search="gpt chatgpt 下载 教程 openai 官方 app store google play 假冒 套壳">
+      <div class="row">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+        <div class="text"><span class="name">怎么下载 GPT</span><span class="desc">认准官方</span></div>
+        <div class="actions">
+          <button type="button" class="btn toggle" aria-expanded="false" aria-controls="detail-tutorial" data-label-closed="看教程" data-label-open="收起">看教程</button>
+        </div>
+      </div>
+      <div class="detail" id="detail-tutorial" hidden>
+        <p class="warn-box">中国大陆不在官方支持地区，国内应用商店没有官方 ChatGPT，搜到的多是套壳假冒，别下、别先付费。</p>
+        <ol class="steps">
+          <li>iPhone（支持地区）：App Store 搜 ChatGPT，看开发者是不是 <b>OpenAI</b>。</li>
+          <li>安卓（支持地区）：Google Play 搜 ChatGPT，开发者同样认准 <b>OpenAI</b>。</li>
+          <li>电脑不用装：浏览器开 <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>，不登录也能聊。</li>
+          <li>官方域名只有 <code>chatgpt.com</code> 和 <code>openai.com</code>，多字母少字母都不是官方。</li>
+          <li>官方 App 免费下载，让你先付钱装安装包的，不是官方。</li>
+          <li>官方订阅不支持人民币、支付宝、微信；从不支持地区用，账号有被限制的风险，自己评估。</li>
+          <li>需要会员的，<a href="#ai-recharge-link">推广链接</a>里有充值渠道，先小额试。</li>
+        </ol>
+      </div>
+    </li>
+
+    <li class="item" data-cat="tutorials" data-search="iphone ios 苹果 手机 下载 gpt chatgpt 美区 美国区 外区 apple 账号 app store 站主 qq 2563566640">
+      <div class="row">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><use href="#logo-openai"/></svg></span>
+        <div class="text"><span class="name">iPhone下载GPT</span><span class="desc">要外区账号</span></div>
+        <div class="actions">
+          <button type="button" class="btn toggle" aria-expanded="false" aria-controls="detail-ios-gpt" data-label-closed="看教程" data-label-open="收起">看教程</button>
+        </div>
+      </div>
+      <div class="detail" id="detail-ios-gpt" hidden>
+        <ol class="steps">
+          <li>中国区 App Store 没有 ChatGPT，搜到的多是假的。</li>
+          <li>准备一个美区等外区 Apple 账号。只在 App Store 里退出中国区账号、登录外区账号，<b>不要退出 iCloud</b>。</li>
+          <li>搜 ChatGPT，认准开发者 <b>OpenAI</b>，再下载。</li>
+          <li>下载免费，收费的是假的。别买来路不明的共享账号，密码不要给别人。</li>
+        </ol>
+        <div class="owner-callout">
+          需要美区账号的，找站主
+          <span class="owner-qq">QQ：2563566640<button type="button" class="btn" data-copy="2563566640" aria-label="复制站主QQ号 2563566640">复制</button></span>
+        </div>
+      </div>
+    </li>
+
+    <li class="item" data-cat="messages" data-search="留言板 留言 示例 阿杰 教程">
+      <div class="row msg-row">
+        <span class="avatar" aria-hidden="true">杰</span>
+        <div class="msg-text">
+          <div class="msg-head"><span class="msg-name">阿杰</span><span class="promo">示例</span></div>
+          <p class="msg-body">教程写得很清楚，照着弄一次就下好了，谢谢。</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="item" data-cat="messages" data-search="留言板 留言 示例 小敏 充值">
+      <div class="row msg-row">
+        <span class="avatar" aria-hidden="true">敏</span>
+        <div class="msg-text">
+          <div class="msg-head"><span class="msg-name">小敏</span><span class="promo">示例</span></div>
+          <p class="msg-body">充值前先小额试了下，到账挺快的。</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="item" data-cat="messages" data-search="留言板 留言 示例 路过看看 安卓 教程">
+      <div class="row msg-row">
+        <span class="avatar" aria-hidden="true">路</span>
+        <div class="msg-text">
+          <div class="msg-head"><span class="msg-name">路过看看</span><span class="promo">示例</span></div>
+          <p class="msg-body">希望以后多加点安卓的教程。</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="item" data-cat="messages" data-search="留言板 留言 示例 老陈 收藏">
+      <div class="row msg-row">
+        <span class="avatar" aria-hidden="true">陈</span>
+        <div class="msg-text">
+          <div class="msg-head"><span class="msg-name">老陈</span><span class="promo">示例</span></div>
+          <p class="msg-body">链接都挺实用的，先收藏了，有空再来逛。</p>
+        </div>
+      </div>
+    </li>
+
+  </ul>
+  <p class="empty" id="empty" hidden>没找到，换个词试试。</p>
+</main>
+
+<footer>
+  <div class="wrap">推广链接已标注</div>
+</footer>
+
+<div class="visually-hidden" id="live" aria-live="polite"></div>
+
+<script>
+(function(){
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var searchInput = document.getElementById('search');
+  var empty = document.getElementById('empty');
+  var live = document.getElementById('live');
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter[data-filter]'));
+  var list = document.getElementById('list');
+  var msgForm = document.getElementById('msg-form');
+  var items = [];
+  var currentFilter = 'all';
+
+  var MSG_KEY = 'link-share-user-messages-v1';
+  function loadMessages(){
+    try {
+      var parsed = JSON.parse(window.localStorage.getItem(MSG_KEY) || '[]');
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function(m){
+        return m && typeof m.name === 'string' && typeof m.body === 'string' && m.name && m.body;
+      }).slice(0, 100);
+    } catch(e) { return []; }
+  }
+  function saveMessages(){
+    try { window.localStorage.setItem(MSG_KEY, JSON.stringify(userMessages)); } catch(e) {}
+  }
+  var userMessages = loadMessages();
+
+  function buildMessageItem(msg){
+    var li = document.createElement('li');
+    li.className = 'item user-msg';
+    li.setAttribute('data-cat', 'messages');
+    li.setAttribute('data-search', '留言板 留言 ' + msg.name);
+    var row = document.createElement('div');
+    row.className = 'row msg-row';
+    var avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = Array.from(msg.name)[0] || '留';
+    var text = document.createElement('div');
+    text.className = 'msg-text';
+    var head = document.createElement('div');
+    head.className = 'msg-head';
+    var name = document.createElement('span');
+    name.className = 'msg-name';
+    name.textContent = msg.name;
+    var badge = document.createElement('span');
+    badge.className = 'promo';
+    badge.textContent = '待审核 · 仅本机可见';
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn msg-del';
+    del.textContent = '删除';
+    del.setAttribute('aria-label', '删除这条本机留言');
+    del.addEventListener('click', function(){
+      userMessages = userMessages.filter(function(m){ return m.id !== msg.id; });
+      saveMessages();
+      renderUserMessages();
+      refreshItems();
+      apply();
+      live.textContent = '这条本机留言已删除。';
+    });
+    head.appendChild(name);
+    head.appendChild(badge);
+    head.appendChild(del);
+    var body = document.createElement('p');
+    body.className = 'msg-body';
+    body.textContent = msg.body;
+    text.appendChild(head);
+    text.appendChild(body);
+    row.appendChild(avatar);
+    row.appendChild(text);
+    li.appendChild(row);
+    return li;
+  }
+
+  function renderUserMessages(){
+    Array.prototype.forEach.call(list.querySelectorAll('.user-msg'), function(el){
+      el.parentNode.removeChild(el);
+    });
+    var anchor = list.querySelector('.item[data-cat="messages"]');
+    var frag = document.createDocumentFragment();
+    userMessages.forEach(function(msg){ frag.appendChild(buildMessageItem(msg)); });
+    if (anchor) list.insertBefore(frag, anchor);
+    else list.appendChild(frag);
+  }
+
+  function refreshItems(){
+    items = Array.prototype.slice.call(document.querySelectorAll('.item[data-cat]'));
+    items.forEach(function(item){
+      item._haystack = ((item.getAttribute('data-search') || '') + ' ' + item.textContent)
+        .toLowerCase().replace(/\s+/g, ' ');
+    });
+  }
+
+  renderUserMessages();
+  refreshItems();
+
+  function apply(){
+    var tokens = searchInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var visible = 0;
+    items.forEach(function(item){
+      var cat = item.getAttribute('data-cat');
+      var inCat = currentFilter === 'all' || cat === currentFilter;
+      var inSearch = tokens.every(function(t){ return item._haystack.indexOf(t) !== -1; });
+      var show = inCat && inSearch;
+      item.hidden = !show;
+      if (show) visible++;
+    });
+    empty.hidden = visible !== 0;
+  }
+
+  function setDetail(btn, open){
+    var detail = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!detail) return;
+    detail.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? btn.getAttribute('data-label-open') : btn.getAttribute('data-label-closed');
+  }
+
+  function expandCat(cat){
+    items.forEach(function(item){
+      if (item.getAttribute('data-cat') !== cat) return;
+      var btn = item.querySelector('.toggle');
+      if (btn) setDetail(btn, true);
+    });
+  }
+
+  function setFilter(name, updateHash){
+    if (!filterBtns.some(function(b){ return b.getAttribute('data-filter') === name; })) name = 'all';
+    currentFilter = name;
+    filterBtns.forEach(function(btn){
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === name ? 'true' : 'false');
+    });
+    if (name === 'tutorials') expandCat(name);
+    if (msgForm) msgForm.hidden = name !== 'messages';
+    apply();
+    if (updateHash){
+      try { history.replaceState(null, '', '#' + (name === 'all' ? 'home' : name)); } catch(e) {}
+    }
+  }
+
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){ setFilter(btn.getAttribute('data-filter'), true); });
+  });
+
+  searchInput.addEventListener('input', apply);
+
+  if (msgForm){
+    msgForm.addEventListener('submit', function(event){
+      event.preventDefault();
+      var nameInput = document.getElementById('msg-name');
+      var bodyInput = document.getElementById('msg-body-input');
+      var name = nameInput.value.trim().slice(0, 20);
+      var body = bodyInput.value.trim().slice(0, 300);
+      if (!name){ nameInput.focus(); return; }
+      if (!body){ bodyInput.focus(); return; }
+      userMessages.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        name: name,
+        body: body
+      });
+      userMessages = userMessages.slice(0, 100);
+      saveMessages();
+      renderUserMessages();
+      refreshItems();
+      searchInput.value = '';
+      apply();
+      bodyInput.value = '';
+      live.textContent = '留言已显示在你这台设备上，站主审核后才会全站可见。';
+      var first = list.querySelector('.user-msg');
+      if (first) first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+    });
+  }
+
+  var submitToggle = document.getElementById('submit-toggle');
+  var submitPanel = document.getElementById('submit-panel');
+  if (submitToggle && submitPanel){
+    submitToggle.addEventListener('click', function(){
+      var open = submitPanel.hidden;
+      submitPanel.hidden = !open;
+      submitToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.toggle'), function(btn){
+    btn.addEventListener('click', function(){
+      setDetail(btn, btn.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="#ai-recharge-link"]'), function(link){
+    link.addEventListener('click', function(event){
+      event.preventDefault();
+      searchInput.value = '';
+      setFilter('links', true);
+      document.getElementById('ai-recharge-link')
+        .scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  });
+
+  function fromHash(){
+    var hash = (location.hash || '').replace('#', '');
+    if (hash === 'ai-recharge-link'){
+      setFilter('all', false);
+      document.getElementById('ai-recharge-link').scrollIntoView({ block: 'center' });
+    } else if (hash === 'links' || hash === 'tutorials' || hash === 'messages'){
+      setFilter(hash, false);
+    } else {
+      setFilter('all', false);
+    }
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  function copyText(text, btn){
+    var original = btn.textContent;
+    function done(ok){
+      btn.textContent = ok ? '已复制 ✓' : '没复制上';
+      live.textContent = ok ? '复制好了' : '没复制上，长按手动复制。';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+      document.body.removeChild(ta); done(ok);
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(btn){
+    btn.addEventListener('click', function(){ copyText(btn.getAttribute('data-copy'), btn); });
+  });
+
+})();
+</script>
+</body>
+</html>
